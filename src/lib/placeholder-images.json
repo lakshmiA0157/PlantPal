@@ -1,3 +1,46 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "login-hero",
+      "description": "A lush, green plant in a beautiful pot, symbolizing growth and care.",
+      "imageUrl": "https://images.unsplash.com/photo-1763973800065-e53671f3bab0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bHVzaCUyMHBsYW50fGVufDB8fHx8MTc3MTQ4OTA2OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "lush plant"
+    },
+    {
+      "id": "tomato",
+      "description": "Ripe red tomatoes on the vine.",
+      "imageUrl": "https://images.unsplash.com/photo-1591857177593-aec16c2d8f60?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHx0b21hdG8lMjBwbGFudHxlbnwwfHx8fDE3NzE0ODkwNjh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "tomato plant"
+    },
+    {
+      "id": "potato",
+      "description": "A potato plant with green leaves.",
+      "imageUrl": "https://images.unsplash.com/photo-1687645652864-fb57e8555d8b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxwb3RhdG8lMjBwbGFudHxlbnwwfHx8fDE3NzE0ODkwNjh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "potato plant"
+    },
+    {
+      "id": "onion",
+      "description": "Green onion shoots growing from the ground.",
+      "imageUrl": "https://images.unsplash.com/photo-1742544688407-594d63267f86?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxvbmlvbiUyMHBsYW50fGVufDB8fHx8MTc3MTQ4OTA2OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "onion plant"
+    },
+    {
+      "id": "strawberry",
+      "description": "A strawberry plant with red berries.",
+      "imageUrl": "https://images.unsplash.com/photo-1588165171080-c89acfa5ee83?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxzdHJhd2JlcnJ5JTIwcGxhbnR8ZW58MHx8fHwxNzcxNDg5MDY4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "strawberry plant"
+    },
+    {
+      "id": "groundnut",
+      "description": "A groundnut (peanut) plant with leaves.",
+      "imageUrl": "https://images.unsplash.com/photo-1558022032-1356636a26ef?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwZWFudXQlMjBwbGFudHxlbnwwfHx8fDE3NzE0ODkwNjh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "peanut plant"
+    },
+    {
+      "id": "reward-badge",
+      "description": "A golden badge with a leaf icon, representing a gardening achievement.",
+      "imageUrl": "https://images.unsplash.com/photo-1613826488066-5a115a53a1fc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxnb2xkJTIwbWVkYWx8ZW58MHx8fHwxNzcxNDUyNTAwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "gold medal"
+    }
+  ]
 }
