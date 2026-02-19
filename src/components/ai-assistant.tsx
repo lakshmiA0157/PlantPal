@@ -1,6 +1,6 @@
 'use client';
 
-import { useFormState } from 'react-dom';
+import { useState, FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -13,41 +13,89 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { getPlantCareAdvice } from '@/lib/actions';
-import { Sparkles, Bot, AlertTriangle } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useFormStatus } from 'react-dom';
+import { Sparkles, Bot, AlertTriangle, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface AiAssistantProps {
   plantName: string;
 }
 
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <Button type="submit" disabled={pending}>
-      {pending ? 'Getting Advice...' : 'Get Advice'}
-      <Sparkles className="ml-2 h-4 w-4" />
-    </Button>
-  );
-}
-
+type AdviceState = {
+  message?: string | null;
+  error?: boolean;
+};
 
 export function AiAssistant({ plantName }: AiAssistantProps) {
-  const initialState = { message: null, error: false };
-  const [state, dispatch] = useFormState(getPlantCareAdvice, initialState);
   const [isOpen, setIsOpen] = useState(false);
-  
-  useEffect(() => {
-    if(state.message) {
-      // The form submission is complete and we have a message.
-      // We could potentially close the dialog here or show a success state.
+  const [state, setState] = useState<AdviceState>({ message: null, error: false });
+  const [isLoading, setIsLoading] = useState(false);
+  const [formValues, setFormValues] = useState({
+    currentSoilMoisture: '',
+    currentTemperature: '',
+    currentAirHumidity: '',
+    waterGivenTodayMl: '',
+    lightExposureTodayHours: '',
+  });
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormValues(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setIsLoading(true);
+    setState({ message: null, error: false });
+
+    try {
+      const response = await fetch('/api/plant-advice', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          plantName,
+          currentSoilMoisture: Number(formValues.currentSoilMoisture),
+          currentTemperature: Number(formValues.currentTemperature),
+          currentAirHumidity: Number(formValues.currentAirHumidity),
+          waterGivenTodayMl: Number(formValues.waterGivenTodayMl),
+          lightExposureTodayHours: Number(formValues.lightExposureTodayHours),
+        }),
+      });
+      
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || 'An error occurred.');
+      }
+      
+      setState({ message: result.message, error: false });
+
+    } catch (error: any) {
+      setState({ message: error.message, error: true });
+    } finally {
+      setIsLoading(false);
     }
-  }, [state]);
+  };
+
+  // Reset state when dialog is closed
+  const handleOpenChange = (open: boolean) => {
+    if (!open) {
+      setState({ message: null, error: false });
+      setIsLoading(false);
+      setFormValues({
+        currentSoilMoisture: '',
+        currentTemperature: '',
+        currentAirHumidity: '',
+        waterGivenTodayMl: '',
+        lightExposureTodayHours: '',
+      });
+    }
+    setIsOpen(open);
+  };
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button variant="outline">Need Help?</Button>
       </DialogTrigger>
@@ -61,38 +109,37 @@ export function AiAssistant({ plantName }: AiAssistantProps) {
             Fill in your plant's current conditions to get personalized advice.
           </DialogDescription>
         </DialogHeader>
-        <form action={dispatch}>
-            <input type="hidden" name="plantName" value={plantName} />
+        <form onSubmit={handleSubmit}>
             <div className="grid gap-4 py-4">
               <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="currentSoilMoisture" className="text-right">
                   Soil Moisture
                 </Label>
-                <Input id="currentSoilMoisture" name="currentSoilMoisture" type="number" placeholder="e.g., 55" className="col-span-3" required />
+                <Input id="currentSoilMoisture" name="currentSoilMoisture" type="number" placeholder="e.g., 55" className="col-span-3" required value={formValues.currentSoilMoisture} onChange={handleInputChange} />
               </div>
               <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="currentTemperature" className="text-right">
                   Temperature
                 </Label>
-                <Input id="currentTemperature" name="currentTemperature" type="number" placeholder="e.g., 28" className="col-span-3" required />
+                <Input id="currentTemperature" name="currentTemperature" type="number" placeholder="e.g., 28" className="col-span-3" required value={formValues.currentTemperature} onChange={handleInputChange} />
               </div>
               <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="currentAirHumidity" className="text-right">
                   Air Humidity
                 </Label>
-                <Input id="currentAirHumidity" name="currentAirHumidity" type="number" placeholder="e.g., 45" className="col-span-3" required />
+                <Input id="currentAirHumidity" name="currentAirHumidity" type="number" placeholder="e.g., 45" className="col-span-3" required value={formValues.currentAirHumidity} onChange={handleInputChange} />
               </div>
               <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="waterGivenTodayMl" className="text-right">
                   Water Given
                 </Label>
-                <Input id="waterGivenTodayMl" name="waterGivenTodayMl" type="number" placeholder="e.g., 300" className="col-span-3" required />
+                <Input id="waterGivenTodayMl" name="waterGivenTodayMl" type="number" placeholder="e.g., 300" className="col-span-3" required value={formValues.waterGivenTodayMl} onChange={handleInputChange} />
               </div>
               <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="lightExposureTodayHours" className="text-right">
                   Light Exposure
                 </Label>
-                <Input id="lightExposureTodayHours" name="lightExposureTodayHours" type="number" placeholder="e.g., 4" className="col-span-3" required />
+                <Input id="lightExposureTodayHours" name="lightExposureTodayHours" type="number" placeholder="e.g., 4" className="col-span-3" required value={formValues.lightExposureTodayHours} onChange={handleInputChange} />
               </div>
             </div>
 
@@ -107,7 +154,11 @@ export function AiAssistant({ plantName }: AiAssistantProps) {
             )}
             
             <DialogFooter>
-                <SubmitButton />
+                <Button type="submit" disabled={isLoading}>
+                  {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {isLoading ? 'Getting Advice...' : 'Get Advice'}
+                  {!isLoading && <Sparkles className="ml-2 h-4 w-4" />}
+                </Button>
             </DialogFooter>
         </form>
       </DialogContent>
