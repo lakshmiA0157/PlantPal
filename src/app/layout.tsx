@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { PT_Sans } from 'next/font/google';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
-import { AuthProvider } from '@/context/AuthContext';
 import { PlantProvider } from '@/context/PlantContext';
 import { cn } from '@/lib/utils';
 
@@ -25,12 +24,10 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={cn('min-h-screen bg-background font-sans antialiased', ptSans.variable)}>
-        <AuthProvider>
           <PlantProvider>
             {children}
             <Toaster />
           </PlantProvider>
-        </AuthProvider>
       </body>
     </html>
   );

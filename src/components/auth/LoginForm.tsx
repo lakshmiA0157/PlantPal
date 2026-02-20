@@ -13,8 +13,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { useAuth } from "@/context/AuthContext";
-import { useRouter } from "next/navigation";
+import { loginUser } from "@/lib/auth";
 import { useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertTriangle } from "lucide-react";
@@ -25,8 +24,6 @@ const formSchema = z.object({
 });
 
 export default function LoginForm() {
-  const { login } = useAuth();
-  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -39,9 +36,9 @@ export default function LoginForm() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setError(null);
-    const user = await login(values.email, values.password);
+    const user = await loginUser(values.email, values.password);
     if (user) {
-      router.push("/dashboard");
+      window.location.href = "/dashboard";
     } else {
       setError("Invalid email or password. Please try again.");
     }

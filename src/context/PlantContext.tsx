@@ -7,7 +7,7 @@ import {
   useEffect,
   ReactNode,
 } from 'react';
-import { useAuth } from './AuthContext';
+import { getSession, User } from '@/lib/auth';
 
 interface PlantContextType {
   userPlants: string[];
@@ -18,8 +18,12 @@ interface PlantContextType {
 const PlantContext = createContext<PlantContextType | undefined>(undefined);
 
 export function PlantProvider({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
+  const [user, setUser] = useState<User | null>(null);
   const [userPlants, setUserPlants] = useState<string[]>([]);
+
+  useEffect(() => {
+    setUser(getSession());
+  }, []);
 
   useEffect(() => {
     if (user && user.email) {
@@ -35,10 +39,11 @@ export function PlantProvider({ children }: { children: ReactNode }) {
   }, [user]);
 
   const addPlant = (plantName: string) => {
-    if (user && user.email && !userPlants.includes(plantName) && userPlants.length < 5) {
+    const currentUser = getSession();
+    if (currentUser && currentUser.email && !userPlants.includes(plantName) && userPlants.length < 5) {
       const newPlants = [...userPlants, plantName];
       setUserPlants(newPlants);
-      localStorage.setItem(`plants_${user.email}`, JSON.stringify(newPlants));
+      localStorage.setItem(`plants_${currentUser.email}`, JSON.stringify(newPlants));
     }
   };
 

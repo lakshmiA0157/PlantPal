@@ -2,11 +2,21 @@
 
 import { Leaf, LogOut } from 'lucide-react';
 import Link from 'next/link';
-import { useAuth } from '@/context/AuthContext';
+import { logoutUser, getSession, User } from '@/lib/auth';
 import { Button } from '@/components/ui/button';
+import { useEffect, useState } from 'react';
 
 export function Header() {
-  const { user, logout } = useAuth();
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    setUser(getSession());
+  }, []);
+
+  const handleLogout = () => {
+    logoutUser();
+    window.location.href = '/';
+  };
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-6">
@@ -17,7 +27,7 @@ export function Header() {
       <div className="flex w-full items-center gap-4 md:ml-auto md:gap-2 lg:gap-4">
         <div className="ml-auto flex-1 sm:flex-initial" />
         {user && (
-          <Button onClick={logout} variant="outline" size="sm">
+          <Button onClick={handleLogout} variant="outline" size="sm">
             <LogOut className="mr-2 h-4 w-4" />
             Logout
           </Button>

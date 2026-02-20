@@ -5,22 +5,25 @@ import Link from 'next/link';
 import { Leaf, Loader2 } from 'lucide-react';
 import RegisterForm from '@/components/auth/RegisterForm';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { useAuth } from '@/context/AuthContext';
-import { useEffect } from 'react';
+import { getSession } from '@/lib/auth';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 export default function RegisterPage() {
   const registerImage = PlaceHolderImages.find((img) => img.id === 'login-hero');
-  const { user, loading } = useAuth();
   const router = useRouter();
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!loading && user) {
+    const session = getSession();
+    if (session) {
       router.push('/dashboard');
+    } else {
+      setLoading(false);
     }
-  }, [user, loading, router]);
+  }, [router]);
 
-  if (loading || (!loading && user)) {
+  if (loading) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />

@@ -1,6 +1,6 @@
 'use client';
 import { Button } from '@/components/ui/button';
-import { useAuth } from '@/context/AuthContext';
+import { getSession, User } from '@/lib/auth';
 import { usePlant } from '@/context/PlantContext';
 import { getAllPlants, Plant } from '@/lib/data';
 import Link from 'next/link';
@@ -9,12 +9,13 @@ import { PlantCard } from '@/components/plant-card';
 import { PlusCircle, Sprout } from 'lucide-react';
 
 export default function Dashboard() {
-  const { user } = useAuth();
+  const [user, setUser] = useState<User | null>(null);
   const { userPlants } = usePlant();
   const [allPlantsData, setAllPlantsData] = useState<Plant[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setUser(getSession());
     async function fetchPlants() {
       const plants = await getAllPlants();
       setAllPlantsData(plants);

@@ -13,8 +13,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { useAuth } from "@/context/AuthContext";
-import { useRouter } from "next/navigation";
+import { registerUser } from "@/lib/auth";
 import { useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertTriangle } from "lucide-react";
@@ -26,8 +25,6 @@ const formSchema = z.object({
 });
 
 export default function RegisterForm() {
-  const { register } = useAuth();
-  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -42,9 +39,9 @@ export default function RegisterForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setError(null);
     try {
-        const user = await register(values.name, values.email, values.password);
+        const user = await registerUser(values.name, values.email, values.password);
         if (user) {
-            router.push("/dashboard");
+            window.location.href = "/dashboard";
         }
     } catch (e: any) {
         setError(e.message);

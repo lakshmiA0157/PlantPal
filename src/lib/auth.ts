@@ -53,7 +53,7 @@ export async function loginUser(email: string, password: string): Promise<User |
 
   if (user) {
     const sessionUser: User = { name: user.name, email: user.email };
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionUser));
+    localStorage.setItem(SESSION_KEY, JSON.stringify(sessionUser));
     return sessionUser;
   }
 
@@ -63,13 +63,13 @@ export async function loginUser(email: string, password: string): Promise<User |
 // Logout a user
 export function logoutUser() {
     if (typeof window !== 'undefined') {
-        sessionStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(SESSION_KEY);
     }
 }
 
 // Get current session
 export function getSession(): User | null {
   if (typeof window === 'undefined') return null;
-  const sessionJson = sessionStorage.getItem(SESSION_KEY);
+  const sessionJson = localStorage.getItem(SESSION_KEY);
   return sessionJson ? JSON.parse(sessionJson) : null;
 }
