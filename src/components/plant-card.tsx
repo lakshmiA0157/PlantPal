@@ -17,8 +17,6 @@ export function PlantCard({ plant }: PlantCardProps) {
     (img) => img.id === plant.plantName.toLowerCase()
   );
 
-  const isHealthy = plant.status === 'ON';
-
   return (
     <Card className="flex flex-col overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
       <CardHeader className="p-0 relative h-48">
@@ -34,12 +32,7 @@ export function PlantCard({ plant }: PlantCardProps) {
       </CardHeader>
       <CardContent className="p-4 flex-grow">
         <CardTitle className="text-xl font-headline mb-2">{plant.plantName}</CardTitle>
-        <div className="flex items-center gap-2">
-            <span>Status:</span>
-            <Badge variant={isHealthy ? 'default' : 'destructive'} className={cn(isHealthy ? 'bg-green-600' : '')}>
-                {isHealthy ? 'Healthy' : 'Needs Attention'}
-            </Badge>
-        </div>
+        <p className="text-sm text-muted-foreground">Click to view care instructions.</p>
       </CardContent>
       <CardFooter className="p-4 bg-secondary/30">
         <Button asChild className="w-full">

@@ -5,8 +5,6 @@ import path from 'path';
 
 export interface Plant {
   plantName: string;
-  soilType: string;
-  status: 'ON' | 'OFF';
   waterMinMl: number;
   waterMaxMl: number;
   lightMinHours: number;
@@ -51,7 +49,7 @@ function getPlantData(): Plant[] {
   }
   
   try {
-    const csvFilePath = path.join(process.cwd(), 'src', 'data', 'plant_data.csv');
+    const csvFilePath = path.join(process.cwd(), 'public', 'data', 'plants.csv');
     const csvData = fs.readFileSync(csvFilePath, 'utf-8');
     plantDataCache = parseCSV(csvData) as Plant[];
     return plantDataCache;

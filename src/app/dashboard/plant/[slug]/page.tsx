@@ -22,7 +22,6 @@ export default async function PlantInstructionPage({ params }: { params: { slug:
   const instructions = [
     { icon: Droplets, label: "Water", value: `Give ${plant.waterMinMl} - ${plant.waterMaxMl} ml water every day` },
     { icon: Sun, label: "Sunlight", value: `Needs ${plant.lightMinHours} - ${plant.lightMaxHours} hours of sunlight` },
-    { icon: SoilIcon, label: "Soil", value: `${plant.soilType} soil works best` },
     { icon: Wind, label: "Air Humidity", value: `Likes air humidity between ${plant.humidityMinPct}% - ${plant.humidityMaxPct}%` },
     { icon: Thermometer, label: "Temperature", value: `Prefers temperatures from ${plant.temperatureMinC}°C - ${plant.temperatureMaxC}°C` },
     { icon: SoilIcon, label: "Soil Moisture", value: `Ideal soil moisture is ${plant.soilMoistureMinPct}% - ${plant.soilMoistureMaxPct}%` },

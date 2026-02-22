@@ -1,0 +1,6 @@
+plant_name,water_min_ml,water_max_ml,soil_moisture_min_pct,soil_moisture_max_pct,temperature_min_c,temperature_max_c,humidity_min_pct,humidity_max_pct,light_min_hours,light_max_hours
+Tomato,600,800,60,80,21,29,65,85,6,8
+Potato,400,600,50,70,15,20,80,90,5,7
+Onion,250,400,50,60,13,24,60,70,5,7
+Strawberry,300,500,60,80,15,25,70,80,6,8
+Groundnut,500,700,50,60,25,35,50,60,7,9
