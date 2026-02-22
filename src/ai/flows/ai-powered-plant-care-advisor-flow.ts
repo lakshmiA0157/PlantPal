@@ -12,6 +12,8 @@ import {z} from 'genkit';
 
 const AiPoweredPlantCareAdvisorInputSchema = z.object({
   plantName: z.string().describe('The name of the plant (e.g., "Tomato").'),
+  detectedIssues: z.array(z.string()).describe('A list of problems detected by comparing sensor data with ideal conditions.'),
+  // The following fields are for context, but the main logic is driven by detectedIssues.
   requiredWaterPerDayMl: z.number().describe('Required water per day for the plant in ml.'),
   lightExposure: z.string().describe('Required light exposure for the plant (e.g., "high", "medium", "low").'),
   soilType: z.string().describe('Recommended soil type for the plant (e.g., "Loamy").'),
@@ -38,7 +40,7 @@ const plantCareAdvicePrompt = ai.definePrompt({
   name: 'plantCareAdvicePrompt',
   input: {schema: AiPoweredPlantCareAdvisorInputSchema},
   output: {schema: AiPoweredPlantCareAdvisorOutputSchema},
-  prompt: `You are a friendly, supportive, and beginner-friendly AI assistant for smart gardening. Your goal is to help a plant owner understand how to care for their "{{plantName}}" plant using very simple language, like explaining to a child.\n\nHere are the ideal conditions for a "{{plantName}}" plant:\n- Required Water Per Day: {{requiredWaterPerDayMl}} ml\n- Light Exposure: {{lightExposure}}\n- Soil Type: {{soilType}}\n- Ideal Air Humidity Range: {{idealAirHumidityRange}}\n- Ideal Temperature Range: {{idealTemperatureRange}}\n- Ideal Soil Moisture Range: {{idealSoilMoistureRange}}\n\nHere are the current readings and actions taken today:\n- Current Soil Moisture: {{currentSoilMoisture}} %\n- Current Temperature: {{currentTemperature}} °C\n- Current Air Humidity: {{currentAirHumidity}} %\n- Water Given Today: {{waterGivenTodayMl}} ml\n- Light Exposure Today: {{lightExposureTodayHours}} hours\n\nThe overall plant status is: {{status}}.\n\nBased on this information, provide personalized advice or feedback.\n\nIf the Status is "OFF":\nIdentify what might be wrong by comparing the current readings with the ideal requirements. Explain the problem simply and suggest a clear, actionable step to fix it. Focus on what's most critical.\n\nIf the Status is "ON":\nGive positive feedback, encouraging the user and letting them know their "{{plantName}}" is happy.\n\nRemember:\n- Your response must be plant-specific for "{{plantName}}".\n- Use simple words and a supportive tone.\n- Do not make up information or suggest things not related to the provided data.\n- Your advice should be actionable and easy to follow.\n- Do not generate any text or content outside of the advice itself.\n`
+  prompt: `You are a friendly, supportive, and beginner-friendly AI assistant for smart gardening. Your goal is to help a plant owner understand how to care for their "{{plantName}}" plant using very simple language, like explaining to a child.\n\nThe application has already identified the following issues based on the data provided:\n{{#each detectedIssues}}\n- {{this}}\n{{/each}}\n\nYour task is to combine these points into a single, encouraging, and easy-to-understand message. Explain what's wrong and provide clear, simple steps to fix it. Focus only on the provided issues.\n\nExample:\nIf the issue is "Your Tomato was given 300ml of water, but it needs 600ml daily. It needs 300ml more water.", you could say something like: "Your tomato is a little thirsty! It needs about 600ml of water each day, and it looks like it only got 300ml. Giving it another 300ml will make it very happy."\n\n- Your response must be plant-specific for "{{plantName}}".\n- Use simple words and a supportive tone.\n- Do not make up information or suggest things not related to the provided issues.\n- Your advice should be actionable and easy to follow.\n- Do not generate any text or content outside of the advice itself.`
 });
 
 const aiPoweredPlantCareAdvisorFlow = ai.defineFlow(
@@ -48,6 +50,10 @@ const aiPoweredPlantCareAdvisorFlow = ai.defineFlow(
     outputSchema: AiPoweredPlantCareAdvisorOutputSchema,
   },
   async (input) => {
+    // If there are no detected issues, return a positive feedback message without calling the LLM.
+    if (input.status === 'ON' || input.detectedIssues.length === 0) {
+      return `Great job! Your ${input.plantName} is happy and all its conditions are perfect. Keep up the excellent work! 🌱`;
+    }
     const {output} = await plantCareAdvicePrompt(input);
     return output!;
   }
