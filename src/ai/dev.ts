@@ -1,4 +1,4 @@
 import { config } from 'dotenv';
 config();
 
-import '@/ai/flows/ai-powered-plant-care-advisor-flow.ts';
+import '@/ai/flows/plant-chat-flow.ts';

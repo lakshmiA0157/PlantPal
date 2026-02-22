@@ -3,11 +3,12 @@ import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Droplets, Sun, Thermometer, Wind, Sprout as SoilIcon, CheckCircle } from 'lucide-react';
-import { AiAssistant } from '@/components/ai-assistant';
+import { Droplets, Sun, Thermometer, Wind, Sprout as SoilIcon, CheckCircle, MessageSquare } from 'lucide-react';
+import { GetAdviceAssistant } from '@/components/get-advice-assistant';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { ChatAssistant } from '@/components/chat-assistant';
 
 export default async function PlantInstructionPage({ params }: { params: { slug: string } }) {
   const plant = await getPlantByName(params.slug);
@@ -19,11 +20,12 @@ export default async function PlantInstructionPage({ params }: { params: { slug:
   const plantImage = PlaceHolderImages.find(p => p.id === plant.plantName.toLowerCase());
 
   const instructions = [
-    { icon: Droplets, label: "Water", value: `Give ${plant.requiredWaterPerDayMl} ml water every day` },
-    { icon: Sun, label: "Sunlight", value: `Needs ${plant.lightExposure} sunlight` },
+    { icon: Droplets, label: "Water", value: `Give ${plant.waterMinMl} - ${plant.waterMaxMl} ml water every day` },
+    { icon: Sun, label: "Sunlight", value: `Needs ${plant.lightMinHours} - ${plant.lightMaxHours} hours of sunlight` },
     { icon: SoilIcon, label: "Soil", value: `${plant.soilType} soil works best` },
-    { icon: Wind, label: "Air Humidity", value: `Likes air humidity between ${plant.idealAirHumidityRange}` },
-    { icon: Thermometer, label: "Temperature", value: `Prefers temperatures from ${plant.idealTemperatureRange}` },
+    { icon: Wind, label: "Air Humidity", value: `Likes air humidity between ${plant.humidityMinPct}% - ${plant.humidityMaxPct}%` },
+    { icon: Thermometer, label: "Temperature", value: `Prefers temperatures from ${plant.temperatureMinC}°C - ${plant.temperatureMaxC}°C` },
+    { icon: SoilIcon, label: "Soil Moisture", value: `Ideal soil moisture is ${plant.soilMoistureMinPct}% - ${plant.soilMoistureMaxPct}%` },
   ];
 
   return (
@@ -62,9 +64,10 @@ export default async function PlantInstructionPage({ params }: { params: { slug:
         </CardContent>
         <Separator />
         <CardFooter className="p-6 flex flex-col sm:flex-row justify-between items-center gap-4 bg-secondary/30">
-          <p className="text-sm text-muted-foreground">Having trouble? Our AI can help!</p>
+          <p className="text-sm text-muted-foreground">Need guidance? Check your plant's status or ask our AI.</p>
           <div className="flex gap-4">
-            <AiAssistant plantName={plant.plantName} />
+            <GetAdviceAssistant plantName={plant.plantName} />
+            <ChatAssistant plantName={plant.plantName} />
             <Button asChild>
               <Link href={`/dashboard/plant/${params.slug}/reward`}>
                 <CheckCircle className="mr-2 h-4 w-4" /> Done

@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { aiPoweredPlantCareAdvisor } from '@/ai/flows/ai-powered-plant-care-advisor-flow';
 import { getPlantByName } from '@/lib/data';
 
 const adviceSchema = z.object({
@@ -11,29 +10,6 @@ const adviceSchema = z.object({
   waterGivenTodayMl: z.coerce.number(),
   lightExposureTodayHours: z.coerce.number(),
 });
-
-// Helper to parse range strings like "50% - 70%" or "20°C – 25°C"
-const parseRange = (range: string): { min: number; max: number } | null => {
-  const numbers = range.match(/-?\d+(\.\d+)?/g);
-  if (numbers && numbers.length >= 2) {
-    return { min: parseFloat(numbers[0]), max: parseFloat(numbers[1]) };
-  }
-  return null;
-};
-
-// Helper to map light exposure strings to minimum required hours
-const getRequiredLightHours = (exposure: string): number => {
-    switch (exposure.toLowerCase()) {
-        case 'high':
-            return 6;
-        case 'medium':
-            return 4;
-        case 'low':
-            return 2;
-        default:
-            return 0;
-    }
-}
 
 export async function POST(req: Request) {
   try {
@@ -64,70 +40,50 @@ export async function POST(req: Request) {
     const issues: string[] = [];
 
     // 1. Water check
-    if (userInput.waterGivenTodayMl < plantData.requiredWaterPerDayMl) {
-      const needed = plantData.requiredWaterPerDayMl - userInput.waterGivenTodayMl;
-      issues.push(
-        `Your ${plantName} was given ${userInput.waterGivenTodayMl}ml of water, but it needs ${plantData.requiredWaterPerDayMl}ml daily. It needs ${needed}ml more water.`
-      );
+    if (userInput.waterGivenTodayMl < plantData.waterMinMl) {
+        const needed = plantData.waterMinMl - userInput.waterGivenTodayMl;
+        issues.push(`Your ${plantName} needs more water. You gave ${userInput.waterGivenTodayMl}ml, but it needs at least ${plantData.waterMinMl}ml. Please add ${needed}ml more.`);
+    } else if (userInput.waterGivenTodayMl > plantData.waterMaxMl) {
+        const excess = userInput.waterGivenTodayMl - plantData.waterMaxMl;
+        issues.push(`Your ${plantName} has been overwatered. You gave ${userInput.waterGivenTodayMl}ml, but it only needs up to ${plantData.waterMaxMl}ml. That's ${excess}ml too much.`);
     }
 
     // 2. Light check
-    const requiredHours = getRequiredLightHours(plantData.lightExposure);
-    if (userInput.lightExposureTodayHours < requiredHours) {
-        issues.push(
-            `Your ${plantName} received ${userInput.lightExposureTodayHours} hours of light, but it needs at least ${requiredHours} hours of ${plantData.lightExposure} sunlight.`
-        )
+    if (userInput.lightExposureTodayHours < plantData.lightMinHours) {
+        issues.push(`Your ${plantName} needs more sunlight. It received ${userInput.lightExposureTodayHours} hours of light, but requires at least ${plantData.lightMinHours} hours.`);
+    } else if (userInput.lightExposureTodayHours > plantData.lightMaxHours) {
+        issues.push(`Your ${plantName} might be getting too much direct sunlight. It received ${userInput.lightExposureTodayHours} hours, while the recommended maximum is ${plantData.lightMaxHours} hours.`);
     }
 
     // 3. Soil Moisture check
-    const soilMoistureRange = parseRange(plantData.idealSoilMoistureRange);
-    if (soilMoistureRange && (userInput.currentSoilMoisture < soilMoistureRange.min || userInput.currentSoilMoisture > soilMoistureRange.max)) {
-        const comparison = userInput.currentSoilMoisture < soilMoistureRange.min ? 'below' : 'above';
-        issues.push(
-            `The current soil moisture is ${userInput.currentSoilMoisture}%, which is ${comparison} the ideal range of ${plantData.idealSoilMoistureRange}.`
-        )
+    if (userInput.currentSoilMoisture < plantData.soilMoistureMinPct) {
+        issues.push(`The soil is too dry. Current moisture is ${userInput.currentSoilMoisture}%, which is below the ideal minimum of ${plantData.soilMoistureMinPct}%.`);
+    } else if (userInput.currentSoilMoisture > plantData.soilMoistureMaxPct) {
+        issues.push(`The soil is too wet. Current moisture is ${userInput.currentSoilMoisture}%, which is above the ideal maximum of ${plantData.soilMoistureMaxPct}%.`);
     }
     
     // 4. Temperature check
-    const tempRange = parseRange(plantData.idealTemperatureRange);
-    if (tempRange && (userInput.currentTemperature < tempRange.min || userInput.currentTemperature > tempRange.max)) {
-        const comparison = userInput.currentTemperature < tempRange.min ? 'below' : 'above';
-        issues.push(
-            `The current temperature is ${userInput.currentTemperature}°C, which is ${comparison} the ideal range of ${plantData.idealTemperatureRange}.`
-        )
+    if (userInput.currentTemperature < plantData.temperatureMinC) {
+        issues.push(`The temperature is too low. It's currently ${userInput.currentTemperature}°C, but your ${plantName} prefers a minimum of ${plantData.temperatureMinC}°C.`);
+    } else if (userInput.currentTemperature > plantData.temperatureMaxC) {
+        issues.push(`The temperature is too high. It's currently ${userInput.currentTemperature}°C, but your ${plantName} prefers a maximum of ${plantData.temperatureMaxC}°C.`);
     }
 
     // 5. Air Humidity check
-    const humidityRange = parseRange(plantData.idealAirHumidityRange);
-    if (humidityRange && (userInput.currentAirHumidity < humidityRange.min || userInput.currentAirHumidity > humidityRange.max)) {
-        const comparison = userInput.currentAirHumidity < humidityRange.min ? 'below' : 'above';
-        issues.push(
-            `The current air humidity is ${userInput.currentAirHumidity}%, which is ${comparison} the ideal range of ${plantData.idealAirHumidityRange}.`
-        )
+    if (userInput.currentAirHumidity < plantData.humidityMinPct) {
+        issues.push(`The air is too dry. Current humidity is ${userInput.currentAirHumidity}%, which is below the ideal minimum of ${plantData.humidityMinPct}%.`);
+    } else if (userInput.currentAirHumidity > plantData.humidityMaxPct) {
+        issues.push(`The air is too humid. Current humidity is ${userInput.currentAirHumidity}%, which is above the ideal maximum of ${plantData.humidityMaxPct}%.`);
     }
 
     const status = issues.length === 0 ? 'ON' : 'OFF';
 
     if (status === 'ON') {
-      return NextResponse.json({ message: "Good job! Your plant's conditions are perfect. Keep it up! 🌱", error: false });
+      return NextResponse.json({ message: "🌱 Great job! All values match the plant requirements. Your plant is healthy. Keep doing the same routine.", error: false });
     }
 
-    // If there are issues, use AI to create a friendly message
-    try {
-        const aiInput = {
-            ...plantData,
-            ...userInput,
-            status: 'OFF', // Status is determined by our logic
-            detectedIssues: issues,
-        };
-        const advice = await aiPoweredPlantCareAdvisor(aiInput);
-        return NextResponse.json({ message: advice, error: false });
-    } catch(aiError) {
-        console.error("AI advisor failed, returning data-driven advice:", aiError);
-        // Fallback to simple data-driven message if AI fails
-        const fallbackMessage = "Here are some issues with your plant's care: \n- " + issues.join('\n- ');
-        return NextResponse.json({ message: fallbackMessage, error: false });
-    }
+    const finalMessage = "Here are some issues to address:\n- " + issues.join('\n- ');
+    return NextResponse.json({ message: finalMessage, error: false });
 
   } catch (error) {
     console.error('Error in plant-advice API:', error);
